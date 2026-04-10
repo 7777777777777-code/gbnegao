@@ -12,6 +12,9 @@ screenGui.Name = "GbNegao_Premium"
 screenGui.ResetOnSpawn = false
 screenGui.Parent = playerGui
 
+local toggleKey = Enum.KeyCode.Insert
+local isBinding = false
+
 local function applyStyle(obj, radius, color)
     local corner = Instance.new("UICorner", obj)
     corner.CornerRadius = UDim.new(0, radius)
@@ -67,29 +70,11 @@ container.Position = UDim2.new(0, 140, 0, 40)
 container.BackgroundTransparency = 1
 
 -- Páginas
-local combatPage = Instance.new("Frame", container)
-combatPage.Size = UDim2.new(1, 0, 1, 0)
-combatPage.BackgroundTransparency = 1
-
-local farmPage = Instance.new("Frame", container)
-farmPage.Size = UDim2.new(1, 0, 1, 0)
-farmPage.BackgroundTransparency = 1
-farmPage.Visible = false
-
-local visualsPage = Instance.new("Frame", container)
-visualsPage.Size = UDim2.new(1, 0, 1, 0)
-visualsPage.BackgroundTransparency = 1
-visualsPage.Visible = false
-
-local playersPage = Instance.new("Frame", container)
-playersPage.Size = UDim2.new(1, 0, 1, 0)
-playersPage.BackgroundTransparency = 1
-playersPage.Visible = false
-
-local settingsPage = Instance.new("Frame", container)
-settingsPage.Size = UDim2.new(1, 0, 1, 0)
-settingsPage.BackgroundTransparency = 1
-settingsPage.Visible = false
+local combatPage = Instance.new("Frame", container); combatPage.Size = UDim2.new(1, 0, 1, 0); combatPage.BackgroundTransparency = 1
+local farmPage = Instance.new("Frame", container); farmPage.Size = UDim2.new(1, 0, 1, 0); farmPage.BackgroundTransparency = 1; farmPage.Visible = false
+local visualsPage = Instance.new("Frame", container); visualsPage.Size = UDim2.new(1, 0, 1, 0); visualsPage.BackgroundTransparency = 1; visualsPage.Visible = false
+local playersPage = Instance.new("Frame", container); playersPage.Size = UDim2.new(1, 0, 1, 0); playersPage.BackgroundTransparency = 1; playersPage.Visible = false
+local settingsPage = Instance.new("Frame", container); settingsPage.Size = UDim2.new(1, 0, 1, 0); settingsPage.BackgroundTransparency = 1; settingsPage.Visible = false
 
 local function createNavBtn(name, pos, page)
     local btn = Instance.new("TextButton", sidebar)
@@ -102,11 +87,7 @@ local function createNavBtn(name, pos, page)
     applyStyle(btn, 6)
     
     btn.MouseButton1Click:Connect(function()
-        combatPage.Visible = false
-        farmPage.Visible = false
-        visualsPage.Visible = false
-        playersPage.Visible = false
-        settingsPage.Visible = false
+        combatPage.Visible = false; farmPage.Visible = false; visualsPage.Visible = false; playersPage.Visible = false; settingsPage.Visible = false
         page.Visible = true
     end)
 end
@@ -117,116 +98,86 @@ createNavBtn("VISUALS", UDim2.new(0.05, 0, 0, 110), visualsPage)
 createNavBtn("PLAYERS", UDim2.new(0.05, 0, 0, 160), playersPage)
 createNavBtn("SETTINGS", UDim2.new(0.05, 0, 0, 210), settingsPage)
 
---- --- CONTEÚDO VISUALS ---
-local espBtn = Instance.new("TextButton", visualsPage)
-espBtn.Size = UDim2.new(1, 0, 0, 45)
-espBtn.Text = "ATIVAR SKELETON ESP"
-espBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-espBtn.TextColor3 = Color3.new(1, 1, 1)
-applyStyle(espBtn, 8)
+--- --- ABA PLAYERS (SPEED SOUTH BRONX) ---
+local speedActive = false
+local speedVal = 0.5 -- Multiplicador seguro
 
-espBtn.MouseButton1Click:Connect(function()
-    if espBtn.Text == "ATIVAR SKELETON ESP" then
-        espBtn.Text = "ESP: ON (VISUAL APENAS)"
-        espBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 0)
-    else
-        espBtn.Text = "ATIVAR SKELETON ESP"
-        espBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-    end
+local speedBtn = Instance.new("TextButton", playersPage)
+speedBtn.Size = UDim2.new(1, 0, 0, 45)
+speedBtn.Text = "SPEED: OFF"
+speedBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+speedBtn.TextColor3 = Color3.new(1, 1, 1)
+applyStyle(speedBtn, 8)
+
+speedBtn.MouseButton1Click:Connect(function()
+    speedActive = not speedActive
+    speedBtn.Text = speedActive and "SPEED: ON" or "SPEED: OFF"
+    speedBtn.BackgroundColor3 = speedActive and Color3.fromRGB(0, 150, 0) or Color3.fromRGB(30, 30, 30)
 end)
 
---- --- CONTEÚDO COMBAT ---
-local hbActive = false
-local hbBtn = Instance.new("TextButton", combatPage)
-hbBtn.Size = UDim2.new(1, 0, 0, 45)
-hbBtn.Text = "HITBOX: OFF"
-hbBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-hbBtn.TextColor3 = Color3.new(1, 1, 1)
-applyStyle(hbBtn, 8)
-
-local sizeBox = Instance.new("TextBox", combatPage)
-sizeBox.Size = UDim2.new(1, 0, 0, 40)
-sizeBox.Position = UDim2.new(0, 0, 0, 55)
-sizeBox.PlaceholderText = "Tamanho"
-sizeBox.Text = "10"
-sizeBox.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
-sizeBox.TextColor3 = Color3.new(1, 1, 1)
-applyStyle(sizeBox, 6)
-
-local transBox = Instance.new("TextBox", combatPage)
-transBox.Size = UDim2.new(1, 0, 0, 40)
-transBox.Position = UDim2.new(0, 0, 0, 105)
-transBox.PlaceholderText = "Transparência"
-transBox.Text = "0.7"
-transBox.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
-transBox.TextColor3 = Color3.new(1, 1, 1)
-applyStyle(transBox, 6)
-
-local delToolBtn = Instance.new("TextButton", combatPage)
-delToolBtn.Size = UDim2.new(1, 0, 0, 45)
-delToolBtn.Position = UDim2.new(0, 0, 0, 155)
-delToolBtn.Text = "GERAR DELETE TOOL"
-delToolBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-delToolBtn.TextColor3 = Color3.new(1, 1, 1)
-applyStyle(delToolBtn, 8)
-
---- --- CONTEÚDO SETTINGS ---
-for i, data in ipairs({
-    {n = "Vermelho", c = Color3.fromRGB(141, 7, 7)},
-    {n = "Azul", c = Color3.fromRGB(7, 70, 141)},
-    {n = "Roxo", c = Color3.fromRGB(80, 7, 141)},
-    {n = "Preto", c = Color3.fromRGB(15, 15, 15)}
-}) do
-    local cBtn = Instance.new("TextButton", settingsPage)
-    cBtn.Size = UDim2.new(1, 0, 0, 35)
-    cBtn.Position = UDim2.new(0, 0, 0, 35 + (i * 40))
-    cBtn.Text = data.n
-    cBtn.BackgroundColor3 = data.c
-    cBtn.TextColor3 = Color3.new(1, 1, 1)
-    applyStyle(cBtn, 6)
-    cBtn.MouseButton1Click:Connect(function() mainFrame.BackgroundColor3 = data.c end)
-end
-
---- --- LÓGICA HITBOX ---
-hbBtn.MouseButton1Click:Connect(function()
-    hbActive = not hbActive
-    hbBtn.Text = hbActive and "HITBOX: ON" or "HITBOX: OFF"
-    hbBtn.BackgroundColor3 = hbActive and Color3.fromRGB(0, 150, 0) or Color3.fromRGB(30, 30, 30)
-    
-    if not hbActive then
-        for _, plr in pairs(Players:GetPlayers()) do
-            if plr ~= LocalPlayer and plr.Character then
-                local t = plr.Character:FindFirstChild("UpperTorso") or plr.Character:FindFirstChild("Torso")
-                if t then 
-                    t.Size = Vector3.new(2, 2, 1) 
-                    t.Transparency = 0 
-                    t.CanCollide = true 
-                    t.Massless = false
-                end
-            end
+RunService.Heartbeat:Connect(function()
+    if speedActive and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        local hum = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if hum and hum.MoveDirection.Magnitude > 0 then
+            LocalPlayer.Character:TranslateBy(hum.MoveDirection * speedVal)
         end
     end
 end)
 
-delToolBtn.MouseButton1Click:Connect(function()
-    local t = Instance.new("Tool")
-    t.Name = "Gb Deletador"
-    t.RequiresHandle = false
-    t.Activated:Connect(function()
-        local m = LocalPlayer:GetMouse()
-        if m.Target then m.Target:Destroy() end
-    end)
-    t.Parent = LocalPlayer.Backpack
+--- --- ABA SETTINGS (RODA DE CORES & KEYBIND) ---
+local bindBtn = Instance.new("TextButton", settingsPage)
+bindBtn.Size = UDim2.new(1, 0, 0, 40)
+bindBtn.Text = "MENU KEY: INSERT"
+bindBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+bindBtn.TextColor3 = Color3.new(1, 1, 1)
+applyStyle(bindBtn, 8)
+
+bindBtn.MouseButton1Click:Connect(function()
+    isBinding = true
+    bindBtn.Text = "... PRESSIONE UMA TECLA ..."
 end)
 
-loginBtn.MouseButton1Click:Connect(function()
-    if passInput.Text == "7" then loginFrame:Destroy() mainFrame.Visible = true end
-end)
-
-UserInputService.InputBegan:Connect(function(input, gpe)
-    if not gpe and input.KeyCode == Enum.KeyCode.Insert then
+UserInputService.InputBegan:Connect(function(input)
+    if isBinding and input.UserInputType == Enum.UserInputType.Keyboard then
+        toggleKey = input.KeyCode
+        bindBtn.Text = "MENU KEY: " .. toggleKey.Name
+        isBinding = false
+    elseif not isBinding and input.KeyCode == toggleKey then
         mainFrame.Visible = not mainFrame.Visible
     end
+end)
+
+local colorWheel = Instance.new("ImageLabel", settingsPage)
+colorWheel.Size = UDim2.new(0, 150, 0, 150)
+colorWheel.Position = UDim2.new(0.5, -75, 0, 60)
+colorWheel.Image = "rbxassetid://6020299385" -- Roda de cores assets
+colorWheel.BackgroundTransparency = 1
+
+local colorPickerBtn = Instance.new("TextButton", colorWheel)
+colorPickerBtn.Size = UDim2.new(1, 0, 1, 0)
+colorPickerBtn.BackgroundTransparency = 1
+colorPickerBtn.Text = ""
+
+colorPickerBtn.MouseButton1Click:Connect(function()
+    local mousePos = UserInputService:GetMouseLocation() - colorWheel.AbsolutePosition
+    local x, y = mousePos.X / colorWheel.AbsoluteSize.X, mousePos.Y / colorWheel.AbsoluteSize.Y
+    mainFrame.BackgroundColor3 = Color3.fromHSV(x, 1, 1)
+end)
+
+--- --- LÓGICA HITBOX (ORIGINAL) ---
+local hbActive = false
+local hbBtn = Instance.new("TextButton", combatPage)
+hbBtn.Size = UDim2.new(1, 0, 0, 45)
+hbBtn.Text = "HITBOX: OFF"
+hbBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30); applyStyle(hbBtn, 8)
+
+local sizeBox = Instance.new("TextBox", combatPage); sizeBox.Size = UDim2.new(1, 0, 0, 40); sizeBox.Position = UDim2.new(0, 0, 0, 55); sizeBox.PlaceholderText = "Tamanho"; sizeBox.Text = "10"; sizeBox.BackgroundColor3 = Color3.fromRGB(20, 20, 20); applyStyle(sizeBox, 6); sizeBox.TextColor3 = Color3.new(1,1,1)
+local transBox = Instance.new("TextBox", combatPage); transBox.Size = UDim2.new(1, 0, 0, 40); transBox.Position = UDim2.new(0, 0, 0, 105); transBox.PlaceholderText = "Transparência"; transBox.Text = "0.7"; transBox.BackgroundColor3 = Color3.fromRGB(20, 20, 20); applyStyle(transBox, 6); transBox.TextColor3 = Color3.new(1,1,1)
+
+hbBtn.MouseButton1Click:Connect(function()
+    hbActive = not hbActive
+    hbBtn.Text = hbActive and "HITBOX: ON" or "HITBOX: OFF"
+    hbBtn.BackgroundColor3 = hbActive and Color3.fromRGB(0, 150, 0) or Color3.fromRGB(30, 30, 30)
 end)
 
 RunService.RenderStepped:Connect(function()
@@ -238,14 +189,14 @@ RunService.RenderStepped:Connect(function()
                 if plr ~= LocalPlayer and plr.Character then
                     local t = plr.Character:FindFirstChild("UpperTorso") or plr.Character:FindFirstChild("Torso")
                     if t then
-                        t.Size = Vector3.new(s, s, s)
-                        t.Transparency = tr
-                        t.CanCollide = false 
-                        t.Massless = true    
-                        t.Material = Enum.Material.Neon 
+                        t.Size = Vector3.new(s, s, s); t.Transparency = tr; t.CanCollide = false; t.Massless = true; t.Material = Enum.Material.Neon
                     end
                 end
             end
         end)
     end
+end)
+
+loginBtn.MouseButton1Click:Connect(function()
+    if passInput.Text == "7" then loginFrame:Destroy() mainFrame.Visible = true end
 end)
