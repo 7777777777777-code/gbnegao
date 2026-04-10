@@ -66,6 +66,7 @@ container.Size = UDim2.new(1, -150, 1, -50)
 container.Position = UDim2.new(0, 140, 0, 40)
 container.BackgroundTransparency = 1
 
+-- Páginas
 local combatPage = Instance.new("Frame", container)
 combatPage.Size = UDim2.new(1, 0, 1, 0)
 combatPage.BackgroundTransparency = 1
@@ -79,6 +80,11 @@ local visualsPage = Instance.new("Frame", container)
 visualsPage.Size = UDim2.new(1, 0, 1, 0)
 visualsPage.BackgroundTransparency = 1
 visualsPage.Visible = false
+
+local playersPage = Instance.new("Frame", container)
+playersPage.Size = UDim2.new(1, 0, 1, 0)
+playersPage.BackgroundTransparency = 1
+playersPage.Visible = false
 
 local settingsPage = Instance.new("Frame", container)
 settingsPage.Size = UDim2.new(1, 0, 1, 0)
@@ -99,6 +105,7 @@ local function createNavBtn(name, pos, page)
         combatPage.Visible = false
         farmPage.Visible = false
         visualsPage.Visible = false
+        playersPage.Visible = false
         settingsPage.Visible = false
         page.Visible = true
     end)
@@ -107,9 +114,10 @@ end
 createNavBtn("COMBAT", UDim2.new(0.05, 0, 0, 10), combatPage)
 createNavBtn("FARM", UDim2.new(0.05, 0, 0, 60), farmPage)
 createNavBtn("VISUALS", UDim2.new(0.05, 0, 0, 110), visualsPage)
-createNavBtn("SETTINGS", UDim2.new(0.05, 0, 0, 160), settingsPage)
+createNavBtn("PLAYERS", UDim2.new(0.05, 0, 0, 160), playersPage)
+createNavBtn("SETTINGS", UDim2.new(0.05, 0, 0, 210), settingsPage)
 
---- --- CONTEÚDO VISUALS (BOTÃO SEM LÓGICA) ---
+--- --- CONTEÚDO VISUALS ---
 local espBtn = Instance.new("TextButton", visualsPage)
 espBtn.Size = UDim2.new(1, 0, 0, 45)
 espBtn.Text = "ATIVAR SKELETON ESP"
@@ -117,7 +125,6 @@ espBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
 espBtn.TextColor3 = Color3.new(1, 1, 1)
 applyStyle(espBtn, 8)
 
--- Apenas feedback visual no clique
 espBtn.MouseButton1Click:Connect(function()
     if espBtn.Text == "ATIVAR SKELETON ESP" then
         espBtn.Text = "ESP: ON (VISUAL APENAS)"
