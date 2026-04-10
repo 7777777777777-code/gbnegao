@@ -1,7 +1,8 @@
--- [[ GB NEGAO PREMIMUM UI - V7 COMPLETO ATUALIZADO ]]
+-- [[ GB NEGAO PREMIMUM UI - V7 COMPLETO + DESLIZE (TWEEN) ]]
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService") -- Necessário para o deslize
 local LocalPlayer = Players.LocalPlayer
 local playerGui = LocalPlayer:WaitForChild("PlayerGui")
 
@@ -14,12 +15,43 @@ screenGui.Parent = playerGui
 
 local toggleKey = Enum.KeyCode.Insert
 local isBinding = false
+local autoFarmAtivo = false
 
 local function applyStyle(obj, radius, color)
     local corner = Instance.new("UICorner", obj)
     corner.CornerRadius = UDim.new(0, radius)
     if color then obj.BackgroundColor3 = color end
 end
+
+-- [[ FUNÇÃO DE DESLIZE (TWEEN) - NÃO TELEPORTA ]]
+local function irPara(pos)
+    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        local hrp = LocalPlayer.Character.HumanoidRootPart
+        local distancia = (hrp.Position - pos).Magnitude
+        local velocidade = 45 -- Ajuste aqui a velocidade do deslize (maior = mais rápido)
+        local tempo = distancia / velocidade
+        
+        local info = TweenInfo.new(tempo, Enum.EasingStyle.Linear)
+        local tween = TweenService:Create(hrp, info, {CFrame = CFrame.new(pos)})
+        
+        tween:Play()
+        tween.Completed:Wait()
+    end
+end
+
+local function interagir()
+    local vim = game:GetService("VirtualInputManager")
+    vim:SendKeyEvent(true, Enum.KeyCode.E, false, game)
+    task.wait(0.1)
+    vim:SendKeyEvent(false, Enum.KeyCode.E, false, game)
+end
+
+local function equiparItem(nome)
+    local tool = LocalPlayer.Backpack:FindFirstChild(nome)
+    if tool then LocalPlayer.Character.Humanoid:EquipTool(tool) end
+end
+
+-- OP7DD METE FORTE
 
 --- --- TELA DE LOGIN ---
 local loginFrame = Instance.new("Frame", screenGui)
@@ -72,7 +104,6 @@ container.BackgroundTransparency = 1
 -- Páginas
 local combatPage = Instance.new("Frame", container); combatPage.Size = UDim2.new(1, 0, 1, 0); combatPage.BackgroundTransparency = 1
 local farmPage = Instance.new("Frame", container); farmPage.Size = UDim2.new(1, 0, 1, 0); farmPage.BackgroundTransparency = 1; farmPage.Visible = false
-local visualsPage = Instance.new("Frame", container); visualsPage.Size = UDim2.new(1, 0, 1, 0); visualsPage.BackgroundTransparency = 1; visualsPage.Visible = false
 local playersPage = Instance.new("Frame", container); playersPage.Size = UDim2.new(1, 0, 1, 0); playersPage.BackgroundTransparency = 1; playersPage.Visible = false
 local settingsPage = Instance.new("Frame", container); settingsPage.Size = UDim2.new(1, 0, 1, 0); settingsPage.BackgroundTransparency = 1; settingsPage.Visible = false
 
@@ -87,20 +118,19 @@ local function createNavBtn(name, pos, page)
     applyStyle(btn, 6)
     
     btn.MouseButton1Click:Connect(function()
-        combatPage.Visible = false; farmPage.Visible = false; visualsPage.Visible = false; playersPage.Visible = false; settingsPage.Visible = false
+        combatPage.Visible = false; farmPage.Visible = false; playersPage.Visible = false; settingsPage.Visible = false
         page.Visible = true
     end)
 end
 
 createNavBtn("COMBAT", UDim2.new(0.05, 0, 0, 10), combatPage)
 createNavBtn("FARM", UDim2.new(0.05, 0, 0, 60), farmPage)
-createNavBtn("VISUALS", UDim2.new(0.05, 0, 0, 110), visualsPage)
-createNavBtn("PLAYERS", UDim2.new(0.05, 0, 0, 160), playersPage)
-createNavBtn("SETTINGS", UDim2.new(0.05, 0, 0, 210), settingsPage)
+createNavBtn("PLAYERS", UDim2.new(0.05, 0, 0, 110), playersPage)
+createNavBtn("SETTINGS", UDim2.new(0.05, 0, 0, 160), settingsPage)
 
---- --- ABA PLAYERS (SPEED SOUTH BRONX) ---
+--- --- ABA PLAYERS ---
 local speedActive = false
-local speedVal = 0.5 -- Multiplicador seguro
+local speedVal = 0.5 
 
 local speedBtn = Instance.new("TextButton", playersPage)
 speedBtn.Size = UDim2.new(1, 0, 0, 45)
@@ -124,9 +154,33 @@ RunService.Heartbeat:Connect(function()
     end
 end)
 
---- --- ABA SETTINGS (RODA DE CORES & KEYBIND) ---
+--- --- ABA FARM ---
+local farmBtn = Instance.new("TextButton", farmPage)
+farmBtn.Size = UDim2.new(1, 0, 0, 45)
+farmBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+farmBtn.Text = "Auto Farm potato: OFF"
+farmBtn.TextColor3 = Color3.new(1, 1, 1)
+applyStyle(farmBtn, 8)
+
+farmBtn.MouseButton1Click:Connect(function()
+    autoFarmAtivo = not autoFarmAtivo
+    farmBtn.Text = autoFarmAtivo and "Auto Farm: ON" or "Auto Farm: OFF"
+    farmBtn.BackgroundColor3 = autoFarmAtivo and Color3.fromRGB(0, 150, 0) or Color3.fromRGB(30, 30, 30)
+end)
+
+--- --- ABA SETTINGS ---
+local fixBtn = Instance.new("TextButton", settingsPage)
+fixBtn.Size = UDim2.new(1, 0, 0, 40); fixBtn.Text = "FIX FLOOR"; applyStyle(fixBtn, 8, Color3.fromRGB(30,100,30)); fixBtn.TextColor3 = Color3.new(1,1,1)
+fixBtn.MouseButton1Click:Connect(function()
+    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        local p = Instance.new("Part", game.Workspace); p.Name = "FixFloorPart"; p.Size = Vector3.new(20, 1, 20)
+        p.Position = LocalPlayer.Character.HumanoidRootPart.Position - Vector3.new(0, 3.5, 0); p.Anchored = true; p.BrickColor = BrickColor.new("Bright green"); p.Material = Enum.Material.Neon
+    end
+end)
+
 local bindBtn = Instance.new("TextButton", settingsPage)
 bindBtn.Size = UDim2.new(1, 0, 0, 40)
+bindBtn.Position = UDim2.new(0, 0, 0, 45)
 bindBtn.Text = "MENU KEY: INSERT"
 bindBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
 bindBtn.TextColor3 = Color3.new(1, 1, 1)
@@ -137,42 +191,40 @@ bindBtn.MouseButton1Click:Connect(function()
     bindBtn.Text = "... PRESSIONE UMA TECLA ..."
 end)
 
-UserInputService.InputBegan:Connect(function(input)
-    if isBinding and input.UserInputType == Enum.UserInputType.Keyboard then
-        toggleKey = input.KeyCode
-        bindBtn.Text = "MENU KEY: " .. toggleKey.Name
-        isBinding = false
-    elseif not isBinding and input.KeyCode == toggleKey then
-        mainFrame.Visible = not mainFrame.Visible
-    end
-end)
-
 local colorWheel = Instance.new("ImageLabel", settingsPage)
-colorWheel.Size = UDim2.new(0, 150, 0, 150)
-colorWheel.Position = UDim2.new(0.5, -75, 0, 60)
-colorWheel.Image = "rbxassetid://6020299385" -- Roda de cores assets
+colorWheel.Size = UDim2.new(0, 120, 0, 120)
+colorWheel.Position = UDim2.new(0.5, -60, 0, 140)
+colorWheel.Image = "rbxassetid://6020299385"
 colorWheel.BackgroundTransparency = 1
 
-local colorPickerBtn = Instance.new("TextButton", colorWheel)
-colorPickerBtn.Size = UDim2.new(1, 0, 1, 0)
-colorPickerBtn.BackgroundTransparency = 1
-colorPickerBtn.Text = ""
+local colorPickerBtn = Instance.new("ImageButton", colorWheel)
+colorPickerBtn.Size = UDim2.new(1, 0, 1, 0); colorPickerBtn.BackgroundTransparency = 1; colorPickerBtn.Image = ""
 
-colorPickerBtn.MouseButton1Click:Connect(function()
-    local mousePos = UserInputService:GetMouseLocation() - colorWheel.AbsolutePosition
-    local x, y = mousePos.X / colorWheel.AbsoluteSize.X, mousePos.Y / colorWheel.AbsoluteSize.Y
-    mainFrame.BackgroundColor3 = Color3.fromHSV(x, 1, 1)
+-- RGB WHEEL CORRIGIDA (CÁLCULO DE ÂNGULO REAL)
+colorPickerBtn.MouseButton1Down:Connect(function()
+    local moveConn
+    moveConn = RunService.RenderStepped:Connect(function()
+        if not UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then moveConn:Disconnect() return end
+        local mousePos = UserInputService:GetMouseLocation()
+        local rPos = Vector2.new(mousePos.X - colorWheel.AbsolutePosition.X, mousePos.Y - (colorWheel.AbsolutePosition.Y + 36))
+        local center = Vector2.new(colorWheel.AbsoluteSize.X/2, colorWheel.AbsoluteSize.Y/2)
+        local angle = math.atan2(rPos.Y - center.Y, rPos.X - center.X)
+        local hue = (math.deg(angle) + 180) / 360
+        mainFrame.BackgroundColor3 = Color3.fromHSV(hue % 1, 0.8, 0.8)
+    end)
 end)
 
---- --- LÓGICA HITBOX (ORIGINAL) ---
+--- --- ABA COMBAT ---
 local hbActive = false
 local hbBtn = Instance.new("TextButton", combatPage)
-hbBtn.Size = UDim2.new(1, 0, 0, 45)
-hbBtn.Text = "HITBOX: OFF"
-hbBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30); applyStyle(hbBtn, 8)
+hbBtn.Size = UDim2.new(1, 0, 0, 45); hbBtn.Text = "HITBOX: OFF"
+hbBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30); applyStyle(hbBtn, 8); hbBtn.TextColor3 = Color3.new(1,1,1)
 
-local sizeBox = Instance.new("TextBox", combatPage); sizeBox.Size = UDim2.new(1, 0, 0, 40); sizeBox.Position = UDim2.new(0, 0, 0, 55); sizeBox.PlaceholderText = "Tamanho"; sizeBox.Text = "10"; sizeBox.BackgroundColor3 = Color3.fromRGB(20, 20, 20); applyStyle(sizeBox, 6); sizeBox.TextColor3 = Color3.new(1,1,1)
-local transBox = Instance.new("TextBox", combatPage); transBox.Size = UDim2.new(1, 0, 0, 40); transBox.Position = UDim2.new(0, 0, 0, 105); transBox.PlaceholderText = "Transparência"; transBox.Text = "0.7"; transBox.BackgroundColor3 = Color3.fromRGB(20, 20, 20); applyStyle(transBox, 6); transBox.TextColor3 = Color3.new(1,1,1)
+local sizeBox = Instance.new("TextBox", combatPage); sizeBox.Size = UDim2.new(1, 0, 0, 40); sizeBox.Position = UDim2.new(0, 0, 0, 50); sizeBox.PlaceholderText = "Tamanho"; sizeBox.Text = "10"; applyStyle(sizeBox, 6, Color3.fromRGB(20,20,20)); sizeBox.TextColor3 = Color3.new(1,1,1)
+local transBox = Instance.new("TextBox", combatPage); transBox.Size = UDim2.new(1, 0, 0, 40); transBox.Position = UDim2.new(0, 0, 0, 95); transBox.PlaceholderText = "Transparência"; transBox.Text = "0.7"; applyStyle(transBox, 6, Color3.fromRGB(20,20,20)); transBox.TextColor3 = Color3.new(1,1,1)
+
+local delBtn = Instance.new("TextButton", combatPage)
+delBtn.Size = UDim2.new(1, 0, 0, 45); delBtn.Position = UDim2.new(0,0,0,145); delBtn.Text = "GERAR GEMINI PUTA"; applyStyle(delBtn, 8, Color3.fromRGB(30,30,30)); delBtn.TextColor3 = Color3.new(1,1,1)
 
 hbBtn.MouseButton1Click:Connect(function()
     hbActive = not hbActive
@@ -180,17 +232,19 @@ hbBtn.MouseButton1Click:Connect(function()
     hbBtn.BackgroundColor3 = hbActive and Color3.fromRGB(0, 150, 0) or Color3.fromRGB(30, 30, 30)
 end)
 
+delBtn.MouseButton1Click:Connect(function()
+    local t = Instance.new("Tool", LocalPlayer.Backpack); t.Name = "GEMINI PUTA"; t.RequiresHandle = false
+    t.Activated:Connect(function() local tar = LocalPlayer:GetMouse().Target if tar and tar.Name ~= "FixFloorPart" then tar:Destroy() end end)
+end)
+
 RunService.RenderStepped:Connect(function()
     if hbActive then
         pcall(function()
-            local s = tonumber(sizeBox.Text) or 10
-            local tr = tonumber(transBox.Text) or 0.7
+            local s, tr = tonumber(sizeBox.Text) or 10, tonumber(transBox.Text) or 0.7
             for _, plr in pairs(Players:GetPlayers()) do
                 if plr ~= LocalPlayer and plr.Character then
                     local t = plr.Character:FindFirstChild("UpperTorso") or plr.Character:FindFirstChild("Torso")
-                    if t then
-                        t.Size = Vector3.new(s, s, s); t.Transparency = tr; t.CanCollide = false; t.Massless = true; t.Material = Enum.Material.Neon
-                    end
+                    if t then t.Size = Vector3.new(s, s, s); t.Transparency = tr; t.CanCollide = false; t.Massless = true; t.Material = Enum.Material.Neon end
                 end
             end
         end)
@@ -199,4 +253,86 @@ end)
 
 loginBtn.MouseButton1Click:Connect(function()
     if passInput.Text == "7" then loginFrame:Destroy() mainFrame.Visible = true end
+end)
+
+UserInputService.InputBegan:Connect(function(input)
+    if not isBinding and input.KeyCode == toggleKey then mainFrame.Visible = not mainFrame.Visible
+    elseif isBinding and input.UserInputType == Enum.UserInputType.Keyboard then
+        toggleKey = input.KeyCode; bindBtn.Text = "MENU KEY: " .. toggleKey.Name; isBinding = false
+    end
+end)
+
+--- --- LÓGICA AUTO FARM (AGORA COM DESLIZE) ---
+task.spawn(function()
+    while true do
+        task.wait(0.5)
+        if autoFarmAtivo then
+            local function check() 
+                return autoFarmAtivo and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") 
+            end
+
+            if not check() then continue end
+            if LocalPlayer.Character:FindFirstChildOfClass("Tool") then
+                LocalPlayer.Character.Humanoid:UnequipTools()
+            end
+            task.wait(0.5)
+
+            -- LOCAL 1
+            if not check() then continue end
+            irPara(Vector3.new(-478.62, 3.86, -434.95))
+            interagir()
+            task.wait(1)
+
+            -- LOCAL 2: Batata
+            if not check() then continue end
+            irPara(Vector3.new(-462.28, 3.86, -467.48))
+            workspace.CurrentCamera.CFrame = CFrame.new(workspace.CurrentCamera.CFrame.Position, Vector3.new(-462.28, 1.8, -467.48))
+            task.wait(0.5)
+            
+            local itemParaEquipar = LocalPlayer.Backpack:FindFirstChild("Potato")
+            if itemParaEquipar then
+                LocalPlayer.Character.Humanoid:EquipTool(itemParaEquipar)
+                task.wait(1.2)
+                local vim = game:GetService("VirtualInputManager")
+                vim:SendKeyEvent(true, Enum.KeyCode.E, false, game)
+                local tempoInicial = tick()
+                while tick() - tempoInicial < 3.5 do 
+                    if not check() then break end
+                    task.wait(0.1)
+                end
+                vim:SendKeyEvent(false, Enum.KeyCode.E, false, game)
+            end
+            task.wait(0.5)
+
+            -- LOCAL 3
+            if not check() then continue end
+            irPara(Vector3.new(-462.12, 3.86, -473.57))
+            interagir()
+            task.wait(3)
+
+            -- LOCAL 4: Farinha
+            if not check() then continue end
+            irPara(Vector3.new(-462.76, 3.86, -522.47))
+            equiparItem("Flour")
+            equiparItem("Farinha")
+            task.wait(1)
+            interagir()
+            task.wait(3)
+
+            -- LOCAL 5
+            if not check() then continue end
+            irPara(Vector3.new(-515.28, 3.86, -461.52))
+            interagir()
+            
+            for i = 1, 61 do
+                if not check() then break end
+                task.wait(1)
+            end
+            
+            if check() then
+                interagir()
+                task.wait(2)
+            end
+        end
+    end
 end)
